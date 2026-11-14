@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException
@@ -7,10 +8,20 @@ from sqlalchemy import create_engine, Column, Integer, String, Text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from fastapi.responses import FileResponse
+from sqlalchemy.pool import StaticPool
 
-# --- Database Setup (SQLite) ---
-DATABASE_URL = "sqlite:///./germany_helper.db"
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+# --- Database Setup ---
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg2://german_helper:german_helper@localhost:5432/german_helper",
+)
+engine_options = {}
+if DATABASE_URL.startswith("sqlite"):
+    engine_options["connect_args"] = {"check_same_thread": False}
+    if DATABASE_URL in ("sqlite://", "sqlite:///:memory:"):
+        engine_options["poolclass"] = StaticPool
+
+engine = create_engine(DATABASE_URL, **engine_options)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -19,8 +30,6 @@ class GuideModel(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, unique=True, index=True)
     steps = Column(Text)  # Stored as text (steps joined by "||")
-
-Base.metadata.create_all(bind=engine)
 
 def get_db():
     db = SessionLocal()
@@ -60,9 +69,9 @@ def seed_initial_data(db: Session):
 
 @app.on_event("startup")
 def startup_event():
-    db = SessionLocal()
-    seed_initial_data(db)
-    db.close()
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        seed_initial_data(db)
 
 # --- German Email Templates ---
 TEMPLATES = {
