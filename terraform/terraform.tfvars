@@ -1,0 +1,6 @@
+tenancy_ocid       = "ocid1.tenancy.oc1..aaaaaaaaejd43frjhwlocgprainjjtgdmgdr55ruyi26vz4vu35s2htesvaa"
+user_ocid         = "ocid1.user.oc1..aaaaaaaaezrx6622zsxz4kzibsnzdiynsy7yucn2sxa6aqga5yph6abct7fq"
+fingerprint       = "17:0e:8a:38:02:f8:79:26:72:a0:24:f2:6b:9c:fe:ae"
+private_key_path  = "/home/hazem/german_helper/terraform/hazem.landolsi92@gmail.com-2026-11-15T12_45_24.821Z.pem"
+region            = "eu-frankfurt-1"
+compartment_id   = "ocid1.tenancy.oc1..aaaaaaaaejd43frjhwlocgprainjjtgdmgdr55ruyi26vz4vu35s2htesvaa"

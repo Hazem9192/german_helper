@@ -1,0 +1,20 @@
+- name: Setting Up the environment
+  hosts: oci_vms
+  become: yes
+  tasks:
+   - name: Update apt repo
+     apt:
+       update_cache: yes
+
+   - name: Install Docker
+     apt:
+      name: 
+       - docker.io
+       - docker-compose-v2
+      state: present
+
+   - name: Start and enable Docker service
+     service:
+      name: docker
+      state: started
+      enabled: yes
